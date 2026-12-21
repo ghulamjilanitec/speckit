@@ -1,0 +1,128 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Estimate loan repayments with the Pakistan Financial Assistance Portal demo calculator. Illustrative estimates only.">
+  <title>Loan Calculator | Pakistan Financial Assistance Portal</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Pakistan Financial Assistance Portal home">
+        <span class="brand-mark" aria-hidden="true">PF</span>
+        <span class="brand-text"><span class="brand-name">Pakistan Financial Assistance Portal</span><span class="brand-tag">Public Assistance Demo Portal</span></span>
+      </a>
+      <button class="nav-toggle" aria-controls="primary-nav" aria-expanded="false" aria-label="Open menu"><span class="nav-toggle-bars" aria-hidden="true"></span><span>Menu</span></button>
+      <nav id="primary-nav" class="main-nav" aria-label="Primary">
+        <ul>
+          <li><a href="index.html">Home</a></li><li><a href="schemes.html">Loan Schemes</a></li><li><a href="eligibility.html">Eligibility Checker</a></li><li><a href="calculator.html">Loan Calculator</a></li><li><a href="apply.html">Application Info</a></li><li><a href="tracking.html">Track Application</a></li><li><a href="policy.html">Loan Policy</a></li><li><a href="departments.html">Departments</a></li><li><a href="contact.html">Contact &amp; FAQ</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <div class="demo-banner" role="note" aria-label="Demonstration notice">
+    <div class="container"><span class="demo-icon" aria-hidden="true">&#9888;</span><p class="mb-0"><strong>Fictional Demonstration Portal:</strong> This calculator provides illustrative estimates only. Rates and results are demo values and not actual loan offers or government-approved terms.</p></div>
+  </div>
+  <main id="main-content">
+    <section class="page-hero" aria-labelledby="page-heading">
+      <div class="container">
+        <p class="breadcrumb"><a href="index.html">Home</a> / Loan Calculator</p>
+        <h1 id="page-heading">Loan Calculator</h1>
+        <p>Estimate your monthly installment, total repayment, and estimated markup using illustrative demo rates. This tool is for guidance only.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="grid-2" style="align-items:start;">
+          <div class="form-card">
+            <h2>Estimate your repayment</h2>
+            <p class="small">Enter your details below. The illustrative markup rate is shown for transparency and can be adjusted for demo exploration.</p>
+            <form id="calculator-form" novalidate>
+              <div class="form-grid">
+                <div class="field field-full">
+                  <label for="calc-scheme">Loan scheme (optional)</label>
+                  <select id="calc-scheme" name="scheme">
+                    <option value="">Select a scheme (optional)</option>
+                  </select>
+                  <p class="hint">Selecting a scheme applies its illustrative demo rate and amount range.</p>
+                </div>
+                <div class="field">
+                  <label for="loan-amount">Loan amount (PKR) <span class="required">*</span></label>
+                  <input type="number" id="loan-amount" name="amount" min="1" placeholder="e.g., 500000" required aria-describedby="err-amount hint-amount">
+                  <p class="hint" id="hint-amount">Enter an amount within the selected scheme range.</p>
+                  <p class="error-msg" id="err-amount" aria-live="polite"></p>
+                </div>
+                <div class="field">
+                  <label for="repayment-months">Repayment period (months) <span class="required">*</span></label>
+                  <input type="number" id="repayment-months" name="months" min="6" max="120" placeholder="e.g., 24" required aria-describedby="err-months">
+                  <p class="error-msg" id="err-months" aria-live="polite"></p>
+                </div>
+                <div class="field field-full">
+                  <label for="markup-rate">Illustrative markup rate (% per annum) <span class="required">*</span></label>
+                  <input type="number" id="markup-rate" name="rate" min="1" max="30" step="0.1" value="10" required aria-describedby="err-rate hint-rate">
+                  <p class="hint" id="hint-rate">Demo rate only. Actual rates would be set by official terms in a real program.</p>
+                  <p class="error-msg" id="err-rate" aria-live="polite"></p>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Calculate Estimate</button>
+                <button type="reset" class="btn btn-outline-dark" id="calc-reset">Reset</button>
+              </div>
+            </form>
+          </div>
+          <div>
+            <div class="result-panel" id="calc-result" aria-live="polite">
+              <h3>Estimated repayment (demo)</h3>
+              <p id="calc-placeholder">Enter values and select "Calculate Estimate" to see your illustrative repayment breakdown.</p>
+              <div id="calc-result-content" hidden>
+                <div class="result-grid">
+                  <div class="result-item">
+                    <span class="result-label">Monthly Installment</span>
+                    <span class="result-value" id="out-monthly">-</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Total Repayment</span>
+                    <span class="result-value" id="out-total">-</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Estimated Markup</span>
+                    <span class="result-value" id="out-markup">-</span>
+                  </div>
+                </div>
+                <p class="small" id="calc-summary"></p>
+              </div>
+              <div class="disclaimer-box">
+                <strong>Assumptions &amp; disclaimer:</strong>
+                <ul style="margin:0.5rem 0 0; padding-left:1.2rem;">
+                  <li>This is a simple illustrative estimate using flat markup: <em>markup = principal x annual rate x (months/12)</em>.</li>
+                  <li>The markup rate is a demo value, not an official or approved rate.</li>
+                  <li>Actual loan terms, fees, eligibility, and approval depend on official verification and policy.</li>
+                  <li>No application is submitted and no data is stored.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div><span class="footer-brand">Pakistan Financial Assistance Portal</span><p>A fictional frontend demonstration portal for exploring loan assistance information. Not an official government website.</p><p class="small" style="color:#bfd0de;">All amounts, rates, statuses, and contacts shown are illustrative demo data.</p></div>
+        <div><h3>Quick Links</h3><ul class="footer-links"><li><a href="schemes.html">Loan Schemes</a></li><li><a href="eligibility.html">Eligibility Checker</a></li><li><a href="calculator.html">Loan Calculator</a></li><li><a href="apply.html">Application Info</a></li><li><a href="tracking.html">Track Application</a></li></ul></div>
+        <div><h3>Information</h3><ul class="footer-links"><li><a href="policy.html">Loan Policy</a></li><li><a href="departments.html">Departments</a></li><li><a href="contact.html">Contact &amp; FAQ</a></li></ul></div>
+        <div class="footer-contact"><h3>Demo Contact</h3><p><strong>Helpline:</strong> 0800-00000 (Demo)</p><p><strong>Email:</strong> info@pfap-demo.example</p><p><strong>Office:</strong> Demo Service Center, Islamabad (Fictional)</p><p><strong>Hours:</strong> Mon-Fri, 9:00 AM - 5:00 PM (Demo)</p></div>
+      </div>
+      <div class="footer-bottom"><p>&copy; 2026 Pakistan Financial Assistance Portal (Fictional Demo). All rights reserved for demonstration purposes.</p><p>Not affiliated with any real government department.</p></div>
+    </div>
+  </footer>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/calculator.js"></script>
+</body>
+</html>
