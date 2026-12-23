@@ -69,6 +69,7 @@ export const NAV_ITEMS = [
   { key: 'lpco', label: 'LPCO Applications', href: 'lpco.html', icon: 'badge', permission: 'view_dashboard' },
   { key: 'tracking', label: 'Tracking', href: 'tracking.html', icon: 'search', permission: 'view_tracking' },
   { key: 'reports', label: 'Reports & Analytics', href: 'reports.html', icon: 'chart', permission: 'view_reports' },
+  { key: 'accounts', label: 'Accounts & Ledger', href: 'accounts.html', icon: 'ledger', permission: 'view_dashboard' },
   { key: 'support', label: 'Support Tickets', href: 'support.html', icon: 'help', permission: 'create_ticket' },
   { key: 'admin', label: 'Admin Panel', href: 'admin.html', icon: 'shield', permission: 'admin_panel' },
   { key: 'settings', label: 'Settings', href: 'settings.html', icon: 'cog', permission: 'view_dashboard' }
