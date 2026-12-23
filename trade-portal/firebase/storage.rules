@@ -1,0 +1,37 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function userDoc() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid));
+    }
+    function role() {
+      return userDoc().data.role;
+    }
+    function isAdmin() {
+      return isSignedIn() && role() in ['super_admin', 'admin'];
+    }
+    function myOrgId() {
+      return userDoc().data.organizationId;
+    }
+    function allowedType() {
+      return request.resource.contentType in [
+        'application/pdf',
+        'image/jpeg',
+        'image/png',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      ];
+    }
+
+    match /organizations/{organizationId}/{entityType}/{entityId}/{fileName} {
+      allow read: if isAdmin() || (isSignedIn() && myOrgId() == organizationId);
+      allow create, update: if (isAdmin() || (isSignedIn() && myOrgId() == organizationId
+          && role() in ['importer', 'exporter', 'clearing_agent', 'document_officer']))
+        && request.resource.size <= 10 * 1024 * 1024
+        && allowedType();
+      allow delete: if isAdmin() || (isSignedIn() && myOrgId() == organizationId);
+    }
+  }
+}

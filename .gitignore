@@ -1,0 +1,21 @@
+# Local secrets & Firebase credentials (never commit)
+js/config/firebase.config.js
+trade-portal/js/config/firebase.config.js
+.env
+.env.*
+*.firebaserc
+
+# Node / tooling
+node_modules/
+dist/
+build/
+coverage/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/

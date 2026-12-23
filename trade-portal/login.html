@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | TradePort</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="demo-banner" id="demo-banner" style="display:none"></div>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">TP</span>
+        <span><span class="brand-name">TradePort</span><span class="brand-sub">Digital Trade &amp; Customs Management · Independent Demo</span></span>
+      </div>
+      <div id="demo-notice"></div>
+      <h1>Sign in to your workspace</h1>
+      <form id="login-form" novalidate>
+        <div class="form-group" id="group-email">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+          <div class="field-error" id="error-email"></div>
+        </div>
+        <div class="form-group" id="group-password">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <div class="field-error" id="error-password"></div>
+        </div>
+        <div id="form-alert"></div>
+        <button class="btn btn-primary" type="submit" style="width:100%" id="login-submit">Sign In</button>
+      </form>
+      <p class="mt-2" style="text-align:center"><a href="forgot-password.html">Forgot password?</a> · <a href="register.html">Create an account</a></p>
+      <div id="demo-role-panel" class="mt-3"></div>
+    </div>
+  </div>
+  <div class="toast-stack" id="toast-stack"></div>
+  <script type="module" src="js/app.js"></script>
+  <script type="module">
+    import { isDemoMode } from './js/services/db-service.js';
+    import { APP_CONFIG } from './js/config/app.config.js';
+    if (isDemoMode()) {
+      document.getElementById('demo-banner').style.display = 'flex';
+      document.getElementById('demo-banner').innerHTML =
+        '<span>&#9432; DEMO MODE — Fictional sample data only. No government affiliation or real payments.</span>';
+      document.getElementById('demo-notice').innerHTML =
+        `<div class="alert alert-warning">Demo password for all sample accounts: <strong>${APP_CONFIG.demoPassword}</strong></div>`;
+    }
+  </script>
+</body>
+</html>

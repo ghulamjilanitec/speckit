@@ -1,0 +1,169 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function existsUserDoc() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function role() {
+      return userDoc().data.role;
+    }
+    function isActive() {
+      return existsUserDoc() && userDoc().data.accountStatus == 'active';
+    }
+    function isSuperAdmin() {
+      return isSignedIn() && isActive() && role() == 'super_admin';
+    }
+    function isAdmin() {
+      return isSuperAdmin() || (isSignedIn() && isActive() && role() == 'admin');
+    }
+    function myOrgId() {
+      return userDoc().data.organizationId;
+    }
+    function sameOrg(data) {
+      return isAdmin() || (isSignedIn() && isActive() && data.organizationId == myOrgId());
+    }
+    function validRole(r) {
+      return r in ['super_admin','admin','importer','exporter','clearing_agent','finance_officer','document_officer'];
+    }
+    function validStatus(collection, status) {
+      return status in (collection == 'declarations'
+        ? ['draft','submitted','documents_under_review','assessment_in_progress','challan_generated','payment_received','customs_review','approved','released','rejected','flagged']
+        : collection == 'challans'
+        ? ['unpaid','pending','paid','failed','overdue']
+        : collection == 'lpcoApplications'
+        ? ['draft','submitted','under_review','approved','rejected']
+        : collection == 'assessments'
+        ? ['pending','in_review','docs_requested','approved','flagged','rejected']
+        : collection == 'documents'
+        ? ['uploaded','under_review','accepted','rejected']
+        : ['active','inactive','suspended','pending','open','in_progress','resolved','closed']);
+    }
+    function hasAuditFields(d) {
+      return d.keys().hasAll(['actorUserId','actorRole','action','entityType','entityId','summary','outcome','timestamp'])
+        && d.outcome in ['success','denied','failure']
+        && validRole(d.actorRole);
+    }
+    function trader() {
+      return isSignedIn() && isActive() && role() in ['importer','exporter','clearing_agent'];
+    }
+    function finance() {
+      return isSignedIn() && isActive() && role() == 'finance_officer';
+    }
+    function docOfficer() {
+      return isSignedIn() && isActive() && role() == 'document_officer';
+    }
+
+    match /users/{userId} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow create: if isSignedIn() && request.auth.uid == userId
+        && request.resource.data.role in ['importer','exporter','clearing_agent','finance_officer','document_officer']
+        && request.resource.data.accountStatus == 'active';
+      allow update: if isAdmin() || (isSignedIn() && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','phone','cnic','updatedAt','updatedBy']));
+      allow delete: if isSuperAdmin();
+    }
+
+    match /organizations/{orgId} {
+      allow read: if isAdmin() || (isSignedIn() && isActive() && orgId == myOrgId());
+      allow create, update: if isAdmin();
+      allow delete: if isSuperAdmin();
+    }
+
+    match /declarations/{declarationId} {
+      allow read: if sameOrg(resource.data);
+      allow create: if (trader() || isAdmin()) && sameOrg(request.resource.data)
+        && request.resource.data.status == 'draft'
+        && validStatus('declarations', request.resource.data.status);
+      allow update: if isAdmin() || (sameOrg(resource.data) && trader()
+        && resource.data.status == 'draft'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+          ['importerExporterName','ntn','cnic','companyName','address','countryOfOrigin','countryOfDestination',
+           'portOfLoading','portOfDischarge','shipmentDate','blAwbNumber','currency','exchangeRate',
+           'freightCharges','insuranceCharges','additionalCharges','totalGoodsValue','customsValue',
+           'additionalInformation','status','submittedAt','updatedAt','updatedBy']));
+      allow delete: if isAdmin();
+
+      match /items/{itemId} {
+        allow read: if sameOrg(get(/databases/$(database)/documents/declarations/$(declarationId)).data);
+        allow create, update, delete: if isAdmin() || (trader()
+          && get(/databases/$(database)/documents/declarations/$(declarationId)).data.status == 'draft'
+          && sameOrg(request.resource.data));
+      }
+    }
+
+    match /challans/{challanId} {
+      allow read: if sameOrg(resource.data);
+      allow create: if (finance() || isAdmin()) && sameOrg(request.resource.data)
+        && validStatus('challans', request.resource.data.status);
+      allow update: if (finance() || isAdmin()) && sameOrg(resource.data)
+        && validStatus('challans', request.resource.data.status);
+      allow delete: if isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow read: if sameOrg(resource.data);
+      allow create: if (finance() || isAdmin()) && sameOrg(request.resource.data)
+        && request.resource.data.isSimulated == true;
+      allow update: if false;
+      allow delete: if isSuperAdmin();
+    }
+
+    match /documents/{documentId} {
+      allow read: if sameOrg(resource.data);
+      allow create: if (isSignedIn() && isActive() && role() in ['importer','exporter','clearing_agent','document_officer'])
+        && sameOrg(request.resource.data)
+        && validStatus('documents', request.resource.data.status)
+        && request.resource.data.fileSize <= 10485760;
+      allow update: if (docOfficer() || isAdmin()) && sameOrg(resource.data)
+        && validStatus('documents', request.resource.data.status);
+      allow delete: if isAdmin();
+    }
+
+    match /lpcoApplications/{applicationId} {
+      allow read: if sameOrg(resource.data);
+      allow create: if (trader() || isAdmin()) && sameOrg(request.resource.data)
+        && request.resource.data.status == 'draft';
+      allow update: if sameOrg(resource.data) && (
+        (trader() && resource.data.status == 'draft' && request.resource.data.status == 'submitted')
+        || docOfficer() || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    match /assessments/{assessmentId} {
+      allow read: if sameOrg(resource.data);
+      allow create, update: if (isAdmin()) && sameOrg(request.resource.data)
+        && validStatus('assessments', request.resource.data.status);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && isActive() && resource.data.userId == request.auth.uid)
+        || (isSignedIn() && isActive() && resource.data.organizationId == myOrgId());
+      allow create: if isSignedIn() && isActive();
+      allow update: if isSignedIn() && isActive()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']);
+      allow delete: if isAdmin();
+    }
+
+    match /supportTickets/{ticketId} {
+      allow read: if sameOrg(resource.data);
+      allow create: if isSignedIn() && isActive() && sameOrg(request.resource.data);
+      allow update: if isAdmin() || (sameOrg(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolutionNote','updatedAt','updatedBy']));
+      allow delete: if isAdmin();
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn() && isActive() && hasAuditFields(request.resource.data);
+      allow update, delete: if false;
+    }
+  }
+}

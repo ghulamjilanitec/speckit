@@ -1,0 +1,14 @@
+.print-document {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius);
+  padding: 28px; max-width: 960px; margin: 0 auto;
+}
+.print-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--navy-900); padding-bottom: 14px; margin-bottom: 18px; gap: 20px; }
+.print-title { font-size: 20px; font-weight: 700; color: var(--navy-900); }
+.print-meta { font-size: 12px; color: var(--gray-500); text-align: right; }
+.print-signature { margin-top: 48px; display: flex; justify-content: space-between; gap: 30px; }
+.signature-line { border-top: 1px solid var(--gray-700); padding-top: 6px; min-width: 200px; font-size: 12px; color: var(--gray-500); }
+.demo-watermark { text-align: center; font-size: 11px; color: var(--amber-600); font-weight: 700; letter-spacing: .05em; margin-bottom: 14px; }
+.line-items-total { font-weight: 700; background: var(--gray-50); }
+.role-switcher { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.role-chip { padding: 6px 8px; font-size: 11px; border: 1px solid var(--gray-200); border-radius: 6px; background: var(--gray-50); text-align: left; }
+.role-chip:hover { background: var(--blue-100); border-color: var(--blue-600); }

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | TradePort</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="demo-banner" id="demo-banner" style="display:none"></div>
+  <div class="auth-page">
+    <div class="auth-card" style="max-width:560px">
+      <div class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">TP</span>
+        <span><span class="brand-name">TradePort</span><span class="brand-sub">Create your trade workspace account</span></span>
+      </div>
+      <h1>Register</h1>
+      <form id="register-form" novalidate>
+        <div class="form-group"><label for="displayName">Full name *</label><input id="displayName" name="displayName" required></div>
+        <div class="form-row">
+          <div class="form-group"><label for="email">Email address *</label><input id="email" name="email" type="email" required></div>
+          <div class="form-group"><label for="role">Role *</label>
+            <select id="role" name="role" required>
+              <option value="importer">Importer</option>
+              <option value="exporter">Exporter</option>
+              <option value="clearing_agent">Customs Clearing Agent</option>
+              <option value="finance_officer">Finance Officer</option>
+              <option value="document_officer">Document Officer</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="password">Password *</label><input id="password" name="password" type="password" required><div class="help-text">Min 8 chars, letters and numbers</div></div>
+          <div class="form-group"><label for="confirmPassword">Confirm password *</label><input id="confirmPassword" name="confirmPassword" type="password" required></div>
+        </div>
+        <h2 style="font-size:15px;margin-top:6px">Company / Organization</h2>
+        <div class="form-row">
+          <div class="form-group"><label for="companyName">Company name *</label><input id="companyName" name="companyName" required></div>
+          <div class="form-group"><label for="ntn">NTN *</label><input id="ntn" name="ntn" placeholder="1234567-8" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="type">Business type *</label><select id="type" name="type"><option value="both">Importer &amp; Exporter</option><option value="importer">Importer</option><option value="exporter">Exporter</option><option value="clearing_agent">Clearing Agent</option></select></div>
+          <div class="form-group"><label for="city">City *</label><input id="city" name="city" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="address">Address *</label><input id="address" name="address" required></div>
+          <div class="form-group"><label for="contactPhone">Contact phone *</label><input id="contactPhone" name="contactPhone" required></div>
+        </div>
+        <div class="form-group"><label for="repCnic">Representative CNIC</label><input id="repCnic" name="repCnic" placeholder="35201-1234567-1"></div>
+        <div id="form-alert"></div>
+        <button class="btn btn-primary" type="submit" style="width:100%">Create Account</button>
+      </form>
+      <p class="mt-2" style="text-align:center">Already registered? <a href="login.html">Sign in</a></p>
+    </div>
+  </div>
+  <div class="toast-stack" id="toast-stack"></div>
+  <script type="module" src="js/app.js"></script>
+  <script type="module">
+    import { isDemoMode } from './js/services/db-service.js';
+    if (isDemoMode()) {
+      const b = document.getElementById('demo-banner');
+      b.style.display = 'flex';
+      b.innerHTML = '<span>&#9432; DEMO MODE — Registration stores fictional local demo data only.</span>';
+    }
+  </script>
+</body>
+</html>
