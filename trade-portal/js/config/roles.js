@@ -54,6 +54,7 @@ export const PAGE_ROLES = {
   'documents.html': Object.values(R),
   'tracking.html': PERMISSIONS.view_tracking,
   'reports.html': PERMISSIONS.view_reports,
+  'accounts.html': PERMISSIONS.view_dashboard,
   'admin.html': PERMISSIONS.admin_panel,
   'support.html': Object.values(R),
   'profile.html': Object.values(R),
