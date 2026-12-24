@@ -47,3 +47,4 @@ export function exportAccountsCsv(entries = []) {
     .map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
     .join('\n');
 }
+export function initAccountsPage() {}
