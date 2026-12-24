@@ -3,12 +3,39 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Accounts &amp; Ledger â€” TradePort</title>
+  <title>Accounts &amp; Ledger - TradePort</title>
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/pages.css" />
   <link rel="stylesheet" href="css/responsive.css" />
+  <style>
+    .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; z-index: 20; }
+    .main-shell { margin-left: 240px !important; width: calc(100% - 240px) !important; min-width: 0; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .page-title { margin: 0; font-size: 22px; color: #0f172a; }
+    .page-subtitle { margin: 4px 0 0; color: #64748b; font-size: 13px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+    .card-label { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }
+    .card-value { font-size: 22px; font-weight: 700; margin-top: 6px; color: #0f172a; }
+    .card-title { margin: 0 0 12px; font-size: 16px; color: #0f172a; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+    .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #0f172a; }
+    .field input, .field select { height: 38px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a; }
+    .form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+    .table-wrap { overflow-x: auto; }
+    .table { width: 100%; border-collapse: collapse; font-size: 13px; color: #0f172a; }
+    .table th, .table td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    .btn { height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; font-weight: 600; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-secondary { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+    @media (max-width: 900px) {
+      .sidebar { position: static; width: 100%; height: auto; }
+      .main-shell { margin-left: 0 !important; width: 100% !important; }
+      .grid-3, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#page-content">Skip to main content</a>
@@ -98,32 +125,48 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js"></script>
   <script type="module">
-    import {
-      calculateLedgerTotals,
-      loadAccountsEntries,
-      saveAccountsEntry,
-      exportAccountsCsv
-    } from "./js/modules/accounts.js";
+    const STORAGE_KEY = "tradeport_accounts_ledger_v1";
+    let mod = null;
+    try { mod = await import("./js/modules/accounts.js"); } catch (_) { mod = null; }
+
+    const loadEntries = mod?.loadAccountsEntries ?? (() => JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    const saveEntry = mod?.saveAccountsEntry ?? ((entry) => {
+      const rows = loadEntries();
+      rows.push({ id: "VCH-" + (rows.length + 1), ...entry });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+    });
+    const calcTotals = mod?.calculateLedgerTotals ?? ((rows) => {
+      let debit = 0, credit = 0;
+      for (const r of rows) {
+        const amt = Number(r.amount) || 0;
+        if (r.type === "credit") credit += amt; else debit += amt;
+      }
+      return { debit, credit, balance: debit - credit };
+    });
+    const exportCsv = mod?.exportAccountsCsv ?? ((rows) => {
+      const header = "ID,Date,Ref,Head,Type,Amount,Notes";
+      const lines = rows.map((r) => [r.id, r.date, r.reference, r.accountHead, r.type, r.amount, r.notes || ""].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+      return [header, ...lines].join("\n");
+    });
 
     const form = document.getElementById("account-entry-form");
     const tbody = document.getElementById("ledger-rows");
 
     function render() {
-      const entries = loadAccountsEntries();
-      const totals = calculateLedgerTotals(entries);
-      document.getElementById("total-debit").textContent = totals.debit.toFixed(2);
-      document.getElementById("total-credit").textContent = totals.credit.toFixed(2);
-      document.getElementById("net-balance").textContent = totals.balance.toFixed(2);
+      const entries = loadEntries();
+      const totals = calcTotals(entries);
+      document.getElementById("total-debit").textContent = Number(totals.debit || 0).toFixed(2);
+      document.getElementById("total-credit").textContent = Number(totals.credit || 0).toFixed(2);
+      document.getElementById("net-balance").textContent = Number(totals.balance || 0).toFixed(2);
       tbody.innerHTML = entries.map((e) =>
-        `<tr><td>${e.id}</td><td>${e.date}</td><td>${e.reference}</td><td>${e.accountHead}</td><td>${e.type}</td><td>${Number(e.amount).toFixed(2)}</td></tr>`
+        `<tr><td>${e.id || ""}</td><td>${e.date || ""}</td><td>${e.reference || ""}</td><td>${e.accountHead || ""}</td><td>${e.type || ""}</td><td>${Number(e.amount || 0).toFixed(2)}</td></tr>`
       ).join("");
     }
 
     form?.addEventListener("submit", (ev) => {
       ev.preventDefault();
-      saveAccountsEntry({
+      saveEntry({
         date: document.getElementById("acc-date").value,
         reference: document.getElementById("acc-ref").value,
         accountHead: document.getElementById("acc-head").value,
@@ -136,7 +179,7 @@
     });
 
     document.getElementById("export-csv-btn")?.addEventListener("click", () => {
-      const csv = exportAccountsCsv(loadAccountsEntries());
+      const csv = exportCsv(loadEntries());
       const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
       const a = document.createElement("a");
       a.href = url;
