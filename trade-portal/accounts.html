@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Accounts &amp; Ledger — TradePort</title>
+  <title>Accounts &amp; Ledger â€” TradePort</title>
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/components.css" />
@@ -16,11 +16,136 @@
     <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation"></aside>
     <div class="main-shell">
       <header class="topbar" id="topbar"></header>
-      <main class="page-content" id="page-content"><div id="app-shell"><aside id="sidebar-mount"></aside><div class="main-wrap"><header id="topbar-mount"></header><main class="content"><h1>Accounts &amp; Ledger</h1><div id="ledger-summary"><span>Debit: <strong id="total-debit">0</strong></span><span>Credit: <strong id="total-credit">0</strong></span><span>Balance: <strong id="net-balance">0</strong></span></div><form id="account-entry-form"><input type="date" id="acc-date" required><input type="text" id="acc-ref" placeholder="Challan / GD Ref" required><input type="text" id="acc-head" placeholder="Account Head" required><select id="acc-type"><option value="debit">Debit</option><option value="credit">Credit</option></select><input type="number" id="acc-amount" step="0.01" min="0.01" placeholder="Amount" required><input type="text" id="acc-notes" placeholder="Notes"><button type="submit">Add Voucher</button><button type="button" id="export-csv-btn">Export CSV</button></form><table><thead><tr><th>ID</th><th>Date</th><th>Ref</th><th>Head</th><th>Type</th><th>Amount</th></tr></thead><tbody id="ledger-rows"></tbody></table></main></div></div><script type="module">import{calculateLedgerTotals,loadAccountsEntries,saveAccountsEntry,exportAccountsCsv}from"./js/modules/accounts.js";const form=document.getElementById("account-entry-form"),tbody=document.getElementById("ledger-rows");function render(){const entries=loadAccountsEntries(),totals=calculateLedgerTotals(entries);document.getElementById("total-debit").textContent=totals.debit.toFixed(2);document.getElementById("total-credit").textContent=totals.credit.toFixed(2);document.getElementById("net-balance").textContent=totals.balance.toFixed(2);tbody.innerHTML=entries.map(e=>`<tr><td>${e.id}</td><td>${e.date}</td><td>${e.reference}</td><td>${e.accountHead}</td><td>${e.type}</td><td>${Number(e.amount).toFixed(2)}</td></tr>`).join("")}form?.addEventListener("submit",ev=>{ev.preventDefault();saveAccountsEntry({date:document.getElementById("acc-date").value,reference:document.getElementById("acc-ref").value,accountHead:document.getElementById("acc-head").value,type:document.getElementById("acc-type").value,amount:document.getElementById("acc-amount").value,notes:document.getElementById("acc-notes").value});form.reset();render()});document.getElementById("export-csv-btn")?.addEventListener("click",()=>{const csv=exportAccountsCsv(loadAccountsEntries()),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));const a=document.createElement("a");a.href=url;a.download="accounts-ledger.csv";a.click();URL.revokeObjectURL(url)});render();</script>
+      <main class="page-content" id="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Accounts &amp; Ledger</h1>
+            <p class="page-subtitle">Record vouchers, track debit/credit balances, and export CSV.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="export-csv-btn">Export CSV</button>
+        </div>
+
+        <section class="grid-3" id="ledger-summary" aria-label="Ledger summary">
+          <div class="card">
+            <div class="card-label">Total Debit</div>
+            <div class="card-value" id="total-debit">0.00</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Total Credit</div>
+            <div class="card-value" id="total-credit">0.00</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Net Balance</div>
+            <div class="card-value" id="net-balance">0.00</div>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Add voucher">
+          <h2 class="card-title">Add Voucher</h2>
+          <form id="account-entry-form" class="form-grid">
+            <label class="field">
+              <span>Date</span>
+              <input type="date" id="acc-date" required />
+            </label>
+            <label class="field">
+              <span>Challan / GD Ref</span>
+              <input type="text" id="acc-ref" placeholder="Challan / GD Ref" required />
+            </label>
+            <label class="field">
+              <span>Account Head</span>
+              <input type="text" id="acc-head" placeholder="Account Head" required />
+            </label>
+            <label class="field">
+              <span>Type</span>
+              <select id="acc-type">
+                <option value="debit">Debit</option>
+                <option value="credit">Credit</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Amount</span>
+              <input type="number" id="acc-amount" step="0.01" min="0.01" placeholder="Amount" required />
+            </label>
+            <label class="field">
+              <span>Notes</span>
+              <input type="text" id="acc-notes" placeholder="Notes" />
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Add Voucher</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card" aria-label="Ledger entries">
+          <h2 class="card-title">Ledger Entries</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Date</th>
+                  <th>Ref</th>
+                  <th>Head</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-rows"></tbody>
+            </table>
+          </div>
+        </section>
       </main>
     </div>
   </div>
-  <script type="module" src="js/app.js"></script>
-  <script type="module" src="js/modules/accounts.js"></script>
+
+  <script type="module" src="./js/app.js"></script>
+  <script type="module">
+    import {
+      calculateLedgerTotals,
+      loadAccountsEntries,
+      saveAccountsEntry,
+      exportAccountsCsv
+    } from "./js/modules/accounts.js";
+
+    const form = document.getElementById("account-entry-form");
+    const tbody = document.getElementById("ledger-rows");
+
+    function render() {
+      const entries = loadAccountsEntries();
+      const totals = calculateLedgerTotals(entries);
+      document.getElementById("total-debit").textContent = totals.debit.toFixed(2);
+      document.getElementById("total-credit").textContent = totals.credit.toFixed(2);
+      document.getElementById("net-balance").textContent = totals.balance.toFixed(2);
+      tbody.innerHTML = entries.map((e) =>
+        `<tr><td>${e.id}</td><td>${e.date}</td><td>${e.reference}</td><td>${e.accountHead}</td><td>${e.type}</td><td>${Number(e.amount).toFixed(2)}</td></tr>`
+      ).join("");
+    }
+
+    form?.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      saveAccountsEntry({
+        date: document.getElementById("acc-date").value,
+        reference: document.getElementById("acc-ref").value,
+        accountHead: document.getElementById("acc-head").value,
+        type: document.getElementById("acc-type").value,
+        amount: document.getElementById("acc-amount").value,
+        notes: document.getElementById("acc-notes").value
+      });
+      form.reset();
+      render();
+    });
+
+    document.getElementById("export-csv-btn")?.addEventListener("click", () => {
+      const csv = exportAccountsCsv(loadAccountsEntries());
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "accounts-ledger.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    render();
+  </script>
 </body>
 </html>
