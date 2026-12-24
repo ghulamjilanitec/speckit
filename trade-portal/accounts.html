@@ -189,6 +189,12 @@
     });
 
     render();
+setTimeout(() => {
+  const sb = document.getElementById('sidebar');
+  if (sb && !sb.children.length) {
+    sb.innerHTML = '<nav class="sidebar-nav"><a href="dashboard.html">Dashboard</a><a href="accounts.html">Accounts & Ledger</a></nav>';
+  }
+}, 300);
   </script>
 </body>
 </html>
