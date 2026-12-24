@@ -21,6 +21,7 @@ const PAGE_META = {
   'payments.html': { title: 'Payments', module: './modules/payments.js', init: 'initPaymentsPage' },
   'lpco.html': { title: 'LPCO Applications', module: './modules/lpco.js', init: 'initLpcoPage' },
   'documents.html': { title: 'Document Management', module: './modules/documents.js', init: 'initDocumentsPage' },
+'accounts.html': { title: 'Accounts & Ledger', module: './modules/accounts.js', init: 'initAccountsPage' },
   'tracking.html': { title: 'Declaration Tracking', module: './modules/tracking.js', init: 'initTrackingPage' },
   'reports.html': { title: 'Reports & Analytics', module: './modules/reports.js', init: 'initReportsPage' },
   'admin.html': { title: 'Admin Panel', module: './modules/admin.js', init: 'initAdminPage' },
